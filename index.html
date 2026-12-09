@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bản đồ Liên Hiện Hữu · Sinh Sinh Trường</title>
+<style>
+:root {
+  --paper: #f6f3ed;
+  --card: #fffcf7;
+  --ink: #162c35;
+  --muted: #4e6269;
+  --line: #d9dfda;
+  --cyan: #91d2ff;
+  --ocean: #101f2a;
+  --ocean-deep: #0b1924;
+  --hoa-tam: #FFC74A;
+  --hoa-tri: #F01830;
+  --hoa-nang: #1391F5;
+  --net-lhh: #2563A6;
+  --net-st: #C62828;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #1482cf; outline-offset: 3px; }
+.page { max-width: 1660px; margin: auto; padding: 27px clamp(18px, 3.2vw, 58px) 26px; }
+.masthead { display: flex; justify-content: space-between; align-items: end; gap: 22px; margin-bottom: 23px; }
+.school { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-size: 12px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+.mark { display: inline-flex; gap: 2px; align-items: flex-end; height: 13px; }
+.mark i { width: 4px; height: 9px; border-radius: 4px; background: var(--hoa-tam); }
+.mark i:nth-child(2) { height: 13px; background: var(--hoa-tri); }
+.mark i:nth-child(3) { background: var(--hoa-nang); }
+h1 { font: 600 clamp(33px, 4vw, 60px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em; margin: 0; }
+.edition { margin: 0 0 5px; color: var(--muted); font-size: 13px; text-align: right; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(292px, 26vw, 365px); gap: 15px; align-items: start; }
+.map-card { overflow: hidden; border: 1px solid #263c48; border-radius: 19px; background: var(--ocean); color: #e7f1f8; }
+.map-top { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; padding: 13px 15px; border-bottom: 1px solid #344755; }
+.levels { display: flex; flex-wrap: wrap; gap: 5px; }
+.levels button { background: transparent; border: 1px solid #405564; color: #dce8f0; border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 650; }
+.levels button:hover { border-color: var(--cyan); }
+.levels button[aria-pressed="true"] { color: #0a2638; background: #b7e3ff; border-color: #b7e3ff; }
+.stage { position: relative; height: clamp(485px, 60vh, 750px); overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 45% 46%, #162c3a, var(--ocean-deep) 75%); }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.view-tools { display: flex; gap: 5px; }
+.view-tools button { min-width: 34px; height: 34px; padding: 0 8px; background: #162932; color: #f0f6fa; border: 1px solid #4a6170; border-radius: 7px; font-size: 16px; }
+.view-tools button:hover, .zoom-hint:hover { border-color: var(--cyan); background: #233d4a; }
+.zoom-hint { position: absolute; bottom: 12px; right: 13px; padding: 7px 9px; border: 1px solid #3a515f; border-radius: 7px; background: #10232fed; color: #e0eef6; font-size: 12px; }
+.map-tooltip { position: absolute; z-index: 2; pointer-events: none; width: max-content; max-width: min(276px, calc(100% - 24px)); border: 1px solid #85b5d4; border-radius: 8px; padding: 8px 10px; background: #0c202ef7; color: #edf7ff; font-size: 12px; line-height: 1.45; box-shadow: 0 3px 14px #0005; }
+.map-tooltip strong { color: var(--cyan); display: block; }
+.region-menu { border-top: 1px solid var(--line); padding: 10px 16px; font-size: 13px; }
+.region-menu summary { cursor: pointer; font-weight: 700; padding: 3px; }
+.region-buttons { display: grid; gap: 4px; padding-top: 7px; }
+.region-buttons button { text-align: left; border: 1px solid transparent; border-radius: 6px; padding: 5px 7px; color: var(--ink); background: #edf2ec; font-size: 12px; }
+.region-buttons button:hover, .region-buttons button[aria-current="true"] { border-color: #87b5c9; background: #e7f3f9; }
+.cell-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+.cell-links button { border: 1px solid #b4cdd0; background: #edf3ee; border-radius: 6px; color: #214852; padding: 4px 7px; font-size: 12px; }
+.cell-links button:hover { background: #dceff6; }
+.link-code { display: inline-block; font: 650 11px/1.4 "Courier New", monospace; color: #215773; background: #e7f1f7; padding: 1px 4px; border-radius: 4px; }
+.link-note { margin: 9px 0 0; color: #214e64; font-weight: 650; font-size: 13px; line-height: 1.38; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; padding: 12px 15px; color: #d0dee7; border-top: 1px solid #344755; font-size: 12px; }
+.key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { height: 8px; width: 8px; display: inline-block; border-radius: 50%; background: var(--color); }
+.line-key { display: inline-block; width: 19px; border-top: 2px solid var(--net-lhh); box-shadow: 0 1px 0 #b9ddfa; }
+.arrow-key { position: relative; display: inline-block; width: 18px; height: 3px; background: var(--net-st); box-shadow: 0 1px 0 #feb5bb; margin-right: 2px; }
+.arrow-key::after { position: absolute; right: -3px; top: -3px; content: ""; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid var(--net-st); }
+.insight-eyebrow { color: #a52020; }
+.instructions { margin-left: auto; color: #b7c8d5; }
+.details { border: 1px solid var(--line); border-radius: 19px; background: var(--card); min-width: 0; overflow: hidden; }
+.detail-body { padding: 19px 19px 16px; }
+.eyebrow { margin: 0 0 6px; color: #425d62; font-size: 12px; font-weight: 760; letter-spacing: .07em; text-transform: uppercase; }
+h2 { font: 600 28px/1.12 Georgia, "Times New Roman", serif; margin: 0; letter-spacing: -.025em; }
+.summary, .rationale { margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.rationale { color: var(--ink); }
+.ancestry { margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; list-style: none; }
+.ancestry li { color: #365b61; border: 1px solid #dce5df; background: #edf2ec; padding: 3px 6px; border-radius: 5px; font-size: 11px; }
+.rows { display: grid; margin: 0; padding: 6px 11px 12px; border-top: 1px solid var(--line); gap: 3px; }
+.row { width: 100%; display: grid; grid-template-columns: 1fr 15px; gap: 8px; text-align: left; align-items: center; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 7px 8px; color: var(--ink); }
+.row:hover { border-color: #adc8ca; }
+.row[aria-pressed="true"] { background: #e7f3f9; border-color: #accfe0; }
+.row strong { display: block; font-size: 13px; line-height: 1.28; }
+.row small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; line-height: 1.35; }
+.row-icon { color: #34687c; font-size: 17px; }
+.footer { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin: 13px 2px 0; color: #4d6065; font-size: 12px; line-height: 1.45; }
+.footer p { margin: 0; }
+@media (max-width: 840px) {
+  .workspace { grid-template-columns: 1fr; }
+  .stage { height: clamp(345px, 60vw, 530px); }
+  .instructions { margin-left: 0; }
+}
+@media (max-width: 450px) {
+  .page { padding: 15px 10px; }
+  .masthead { align-items: start; flex-direction: column; gap: 5px; padding-left: 3px; margin-bottom: 12px; }
+  .edition { text-align: left; }
+  .map-top { padding: 10px; }
+  .stage { height: 345px; }
+  .legend { gap: 7px 10px; padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div>
+      <p class="school"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Sinh Sinh Trường</p>
+      <h1>Bản đồ Liên Hiện Hữu</h1>
+    </div>
+    <p class="edition">Mô hình 3D · Nước dùng chung ở Sinh Đường</p>
+  </header>
+  <div class="workspace">
+    <section class="map-card" aria-label="Bản đồ 3D">
+      <div class="map-top">
+        <div class="levels" id="levels" role="group" aria-label="Phạm vi Liên Hiện Hữu"></div>
+        <div class="view-tools" role="group" aria-label="Điều khiển góc nhìn">
+          <button type="button" id="zoom-out" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+          <button type="button" id="zoom-in" title="Phóng to" aria-label="Phóng to">+</button>
+          <button type="button" id="reset" title="Đặt lại góc nhìn" aria-label="Đặt lại góc nhìn">↺</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="map" tabindex="0" aria-label="Bản đồ 3D. Dùng phím mũi tên để xoay, dấu cộng trừ để thu phóng. Dùng các nút phạm vi và danh sách để xem nội dung."></canvas>
+        <div class="map-tooltip" id="map-tooltip" role="tooltip" hidden><strong id="tooltip-code"></strong><span id="tooltip-note"></span></div>
+        <button type="button" class="zoom-hint" id="focus-zone" aria-pressed="false">Phóng đến Mô khảo sát</button>
+      </div>
+      <div class="legend">
+        <span class="key"><span class="line-key" aria-hidden="true"></span>Liên Hiện Hữu</span>
+        <span class="key"><span class="arrow-key" aria-hidden="true"></span>Sinh Tri</span>
+        <span class="key"><span class="dot" style="--color:var(--hoa-tam)" aria-hidden="true"></span>Tâm Hoa</span>
+        <span class="key"><span class="dot" style="--color:var(--hoa-tri)" aria-hidden="true"></span>Trí Hoa</span>
+        <span class="key"><span class="dot" style="--color:var(--hoa-nang)" aria-hidden="true"></span>Năng Hoa</span>
+        <span class="instructions">Kéo để xoay · Rê chuột để xem chú thích</span>
+      </div>
+    </section>
+    <aside class="details" aria-label="Nội dung đang xem">
+      <div class="detail-body" id="details" aria-live="polite"></div>
+      <div class="rows" id="rows" aria-label="Nội dung và các quan hệ"></div>
+      <details class="region-menu"><summary>Ví dụ Sinh Tri</summary><div class="region-buttons" id="insight-buttons"></div></details>
+      <details class="region-menu"><summary>Các vùng trên bản đồ</summary><div class="region-buttons" id="region-buttons"></div></details>
+    </aside>
+  </div>
+  <footer class="footer">
+    <p>Tên nội dung trong bản mẫu là dữ liệu minh họa. Mã LHH gồm một chữ từ A đến J và sáu chữ số.</p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+const hoaColors = {
+  tam: {"Hoa": "#FFC74A", "Biện": "#FFD26E", "Thùy": "#FFDB89", "Mô": "#FFE3A5", "CELLS": "#FFEBC0"},
+  tri: {"Hoa": "#F01830", "Biện": "#F34659", "Thùy": "#F56978", "Mô": "#F88C98", "CELLS": "#FAAEB7"},
+  nang: {"Hoa": "#1391F5", "Biện": "#42A7F7", "Thùy": "#66B8F9", "Mô": "#89C8FA", "CELLS": "#ACD9FC"}
+};
+const relationColors = {"lhh": "#2563A6", "ct": "#2E7D32", "st": "#C62828"};
+const groups = {
+  tri: { kind: "Hoa", name: "Trí Hoa", hoa: "tri", center: [-72, 0, -15], radii: [475, 296, 188], opacity: .085, caption: [-535, -250, 10], surface: true },
+  bien: { kind: "Biện", name: "Nước và môi trường", parent: "tri", center: [-167, 1, -4], radii: [353, 250, 139], opacity: .065, caption: [-490, -213, 16] },
+  thuy: { kind: "Thùy", name: "Nước và đời sống", parent: "bien", center: [-237, 23, 3], radii: [265, 194, 113], opacity: .07, caption: [-447, -161, 24] },
+  mo: { kind: "Mô", name: "Nước dùng chung ở Sinh Đường", parent: "thuy", center: [-315, 10, 17], radii: [173, 130, 81], opacity: .105, caption: [-419, -86, 43], surface: true },
+  cycle: { kind: "Mô", name: "Vòng tuần hoàn của nước", parent: "thuy", center: [-78, 107, 4], radii: [54, 40, 31], opacity: .16, point: "cycle" },
+  environment: { kind: "Thùy", name: "Nước mặt và đất", parent: "bien", center: [60, -117, -14], radii: [54, 49, 36], opacity: .16, point: "environment" },
+  math: { kind: "Biện", name: "Toán và dữ liệu", parent: "tri", center: [244, 111, 20], radii: [80, 58, 46], opacity: .16, point: "math" },
+  tam: { kind: "Hoa", name: "Tâm Hoa", hoa: "tam", center: [476, -142, 32], radii: [120, 75, 72], opacity: .14, point: "tam", surface: true },
+  nang: { kind: "Hoa", name: "Năng Hoa", hoa: "nang", center: [485, 147, -38], radii: [124, 76, 66], opacity: .14, point: "nang", surface: true },
+  review: { kind: "Kỳ", name: "Thiếu Kỳ", hoa: "tri", color: "#c1abf0", center: [-248, 350, -30], radii: [168, 48, 53], opacity: .15, point: "review", surface: true }
+};
+const points = {
+  amount: { name: "Lượng nước đã dùng", lines: ["Lượng nước", "đã dùng"], group: "mo", pos: [-383, -36, 37], align: "left", description: "Đọc số đồng hồ đầu và cuối kỳ rồi tính lượng nước đã sử dụng." },
+  people: { name: "Số người sử dụng", lines: ["Số người", "sử dụng"], group: "mo", pos: [-238, -34, -8], align: "right", description: "Ghi số người sử dụng nước trong cùng kỳ đo." },
+  source: { name: "Nguồn nước sử dụng", lines: ["Nguồn nước", "sử dụng"], group: "mo", pos: [-380, 59, -16], align: "left", description: "Nhận diện nguồn cấp nước đang dùng và ghi nguồn nào được bổ sung bằng nước mưa." },
+  average: { name: "Lượng nước bình quân", lines: ["Lượng nước", "bình quân"], group: "mo", pos: [-236, 58, 45], align: "right", description: "Tính lượng nước trên mỗi người trong cùng kỳ để so sánh các nhóm hoặc các kỳ." },
+  cycle: { name: groups.cycle.name, lines: ["MÔ", "Vòng tuần hoàn", "của nước"], group: "cycle", pos: groups.cycle.center, align: "below", region: true },
+  environment: { name: groups.environment.name, lines: ["THÙY", "Nước mặt và đất"], group: "environment", pos: groups.environment.center, align: "above", region: true },
+  math: { name: groups.math.name, lines: ["BIỆN", "Toán và dữ liệu"], group: "math", pos: groups.math.center, align: "below", region: true },
+  tam: { name: groups.tam.name, lines: ["TÂM HOA", "Trách nhiệm với", "của chung"], group: "tam", pos: groups.tam.center, align: "above", region: true },
+  nang: { name: groups.nang.name, lines: ["NĂNG HOA", "Đo và thử cách", "tiết kiệm nước"], group: "nang", pos: groups.nang.center, align: "below", region: true },
+  review: { name: groups.review.name, lines: ["THIẾU KỲ", "Ôn lại kiến thức nền"], group: "review", pos: groups.review.center, align: "below", region: true },
+  rain: { name: "Mưa và nguồn nước", lines: ["Mưa và", "nguồn nước"], group: "cycle", pos: [-103, 104, 10], align: "above", description: "Nhận biết mưa bổ sung nguồn nước mặt và nguồn nước ngầm." },
+  runOff: { name: "Dòng chảy sau mưa", lines: ["Dòng chảy", "sau mưa"], group: "cycle", pos: [-56, 113, 5], align: "below", description: "Theo dấu nước mưa từ chỗ rơi xuống đến chỗ tích tụ." },
+  permeable: { name: "Bề mặt thấm nước", lines: ["Bề mặt", "thấm nước"], group: "environment", pos: [33, -119, 1], align: "above", path: ["Mô Nước mưa trên các bề mặt"], description: "So sánh mức thấm của bề mặt lát và đất trống." },
+  collect: { name: "Lượng nước chảy tràn", lines: ["Nước chảy", "tràn"], group: "environment", pos: [86, -112, -20], align: "below", path: ["Mô Nước mưa trên các bề mặt"], description: "So sánh lượng nước chảy tràn trên hai loại bề mặt." },
+  rate: { name: "So sánh bằng tỉ lệ", lines: ["So sánh", "bằng tỉ lệ"], group: "math", pos: [207, 106, 26], align: "above", path: ["Thùy Đọc và trình bày dữ liệu", "Mô Mẫu số chung khi so sánh"], description: "Dùng cùng một đơn vị so sánh, chẳng hạn lít trên người." },
+  chart: { name: "Biểu đồ so sánh", lines: ["Biểu đồ", "so sánh"], group: "math", pos: [275, 121, 11], align: "below", path: ["Thùy Đọc và trình bày dữ liệu", "Mô Mẫu số chung khi so sánh"], description: "Thể hiện các tỉ lệ đã chuẩn hóa bằng cùng một trục và thang đo." },
+  duty: { name: "Trách nhiệm với nước chung", lines: ["Trách nhiệm", "với nước chung"], group: "tam", pos: [433, -144, 45], align: "above", path: ["Biện Sống cùng cộng đồng", "Thùy Giữ gìn của chung", "Mô Cùng dùng nước"], description: "Nhận ra lựa chọn của mình ảnh hưởng đến những người cùng sử dụng nước." },
+  pact: { name: "Quy ước dùng nước", lines: ["Quy ước", "dùng nước"], group: "tam", pos: [514, -130, 21], align: "below", path: ["Biện Sống cùng cộng đồng", "Thùy Giữ gìn của chung", "Mô Cùng dùng nước"], description: "Cùng thống nhất một quy ước dùng nước phù hợp với sinh hoạt chung." },
+  trial: { name: "Thử một cách tiết kiệm nước", lines: ["Thử một cách", "tiết kiệm"], group: "nang", pos: [439, 143, -28], align: "above", path: ["Biện Thực hành trong đời sống", "Thùy Sử dụng nước", "Mô Thử một cách tiết kiệm nước"], description: "Chọn một thay đổi có thể thực hiện trong sinh hoạt hằng ngày." },
+  record: { name: "Đo trước và sau khi thử", lines: ["Đo trước", "và sau"], group: "nang", pos: [529, 153, -48], align: "below", path: ["Biện Thực hành trong đời sống", "Thùy Sử dụng nước", "Mô Thử một cách tiết kiệm nước"], description: "Đo theo cùng cách ở hai thời điểm để xem thay đổi có hiệu quả." },
+  units: { name: "Đọc và đổi đơn vị đo thể tích", lines: ["Đọc và đổi", "đơn vị thể tích"], group: "review", pos: [-301, 348, -18], align: "above", path: ["Trí Hoa", "Biện Toán và dữ liệu", "Thùy Đo lường", "Mô Thể tích và dung tích"], description: "Ôn cách đọc lượng nước và quy đổi giữa lít với mét khối." },
+  divide: { name: "Chia đều và số bình quân", lines: ["Chia đều và", "số bình quân"], group: "review", pos: [-199, 358, -34], align: "below", path: ["Trí Hoa", "Biện Toán và dữ liệu", "Thùy Số và phép tính", "Mô Chia đều và bình quân"], description: "Ôn cách chia tổng lượng theo số phần và giải thích đơn vị của kết quả." }
+};
+const relations = [
+  { id: "inner-amount", serial: 1, overview: true, note: "Dùng lượng đã đo để tính mức dùng bình quân.", kind: "Nội Mô", from: "amount", to: "average", offset: [0, -12, 28], title: "Từ lượng đã dùng đến lượng bình quân", common: "Cùng Mô · Nước dùng chung ở Sinh Đường", why: "Lấy lượng nước đã dùng chia cho số người trong cùng kỳ để tính lượng bình quân. Chỉ số này giúp so sánh hai kỳ có số người khác nhau." },
+  { id: "inner-people", serial: 2, overview: true, note: "Số người trong kỳ đo là mẫu số.", kind: "Nội Mô", from: "people", to: "average", offset: [12, 0, -18], title: "Số người và lượng dùng bình quân", common: "Cùng Mô · Nước dùng chung ở Sinh Đường", why: "Số người là mẫu số của phép tính. Ghi số người tương ứng với kỳ đo giúp kết quả có thể đối chiếu được." },
+  { id: "between-models", serial: 3, overview: true, note: "Vòng tuần hoàn giải thích nguồn nước mưa thu được.", kind: "Liên Mô", from: "source", to: "rain", offset: [9, 72, 33], title: "Nguồn nước và vòng tuần hoàn", common: "Khác Mô · Cùng Thùy Nước và đời sống", why: "Theo dõi nguồn cấp và nguồn mưa ở Sinh Đường đưa vòng tuần hoàn nước vào một trường hợp có thể quan sát. Hiểu mưa và dòng chảy giúp giải thích vì sao lượng nước thu gom thay đổi theo thời điểm." },
+  { id: "between-lobes", serial: 4, overview: true, note: "Mặt đất ảnh hưởng lượng nước thấm và chảy tràn.", kind: "Liên Thùy", from: "source", to: "permeable", offset: [-8, -105, -35], title: "Nước mưa, mặt đất và dòng chảy", common: "Khác Thùy · Cùng Biện Nước và môi trường", why: "Đặc điểm bề mặt quyết định một phần nước mưa thấm xuống đất hay chảy đến chỗ thu gom. Có thể đối chiếu sân lát với sân đất để lý giải nguồn nước mưa tại chỗ." },
+  { id: "between-subjects", serial: 5, overview: true, note: "Dùng cùng một mẫu số để so sánh mức dùng.", kind: "Liên Biện", from: "average", to: "rate", offset: [65, 38, 70], title: "Đọc mức dùng nước bằng tỉ lệ", common: "Khác Biện · Cùng Trí Hoa", why: "Tỉ lệ và biểu đồ giúp đối chiếu lượng nước giữa các kỳ có quy mô khác nhau. Số liệu thực tế cũng giúp Đường Sinh thấy khi nào số tổng và số bình quân trả lời hai câu hỏi khác nhau." },
+  { id: "between-tam", serial: 6, overview: true, note: "Dữ liệu giúp bàn về trách nhiệm dùng nước chung.", kind: "Liên Hoa", from: "amount", to: "duty", offset: [58, -128, 57], title: "Dữ liệu và trách nhiệm với nước chung", common: "Trí Hoa ↔ Tâm Hoa", why: "Số liệu cho cả nhóm căn cứ để bàn cách dùng nước có trách nhiệm. Quy ước do cả nhóm thống nhất giúp xác định các số liệu cần theo dõi tiếp." },
+  { id: "between-nang", serial: 7, overview: true, note: "So sánh số đo trước và sau khi đổi cách dùng.", kind: "Liên Hoa", from: "average", to: "trial", offset: [65, 84, -33], title: "Đo trước và sau khi đổi cách dùng", common: "Trí Hoa ↔ Năng Hoa", why: "Dùng số liệu để chọn một cách tiết kiệm nước rồi thử trong thực tế. Lần đo sau giúp nhóm nhận xét hiệu quả và quyết định có điều chỉnh cách làm hay không." },
+  { id: "review-units", serial: 8, overview: true, kind: "Liên Kỳ", from: "amount", to: "units", offset: [-84, 24, 12], title: "Ôn cách đọc và đổi đơn vị thể tích", common: "Thành Kỳ ↔ Thiếu Kỳ · Ôn lại ở Kỳ trước", note: "Trở về Thiếu Kỳ để ôn lít và mét khối.", why: "Trước khi tổng hợp số đo ở Thành Kỳ, Đường Sinh có thể trở về CELLS của Thiếu Kỳ để đọc đúng đơn vị và đưa tất cả số đo về cùng đơn vị." },
+  { id: "review-divide", serial: 9, overview: true, kind: "Liên Kỳ", from: "average", to: "divide", offset: [78, 28, -47], title: "Ôn cách chia đều và giải thích số bình quân", common: "Thành Kỳ ↔ Thiếu Kỳ · Ôn lại ở Kỳ trước", note: "Ôn cách chia tổng lượng theo số người.", why: "Từ số lít trên người, trở về cách chia tổng lượng thành các phần bằng nhau ở Thiếu Kỳ để giải thích kết quả và cách ghi đơn vị." },
+  { id: "cycle-flow", serial: 10, kind: "Nội Mô", from: "rain", to: "runOff", offset: [0, -30, 6], title: "Từ nước mưa đến đường dòng chảy", common: "Cùng Mô · Vòng tuần hoàn của nước", note: "Theo dấu nước từ nơi rơi đến nơi tích tụ.", why: "Quan sát dòng chảy ngay sau cơn mưa giúp nhận ra nước mưa trở thành nước mặt và đi đâu." },
+  { id: "surface-runoff", serial: 11, kind: "Nội Mô", from: "permeable", to: "collect", offset: [0, -30, -6], title: "Mức thấm và lượng nước chảy tràn", common: "Cùng Mô · Nước mưa trên các bề mặt", note: "So sánh lượng nước tràn giữa hai bề mặt.", why: "Với lượng nước đầu vào tương đương, có thể đối chiếu nước chảy tràn trên hai bề mặt để nhận biết sự khác biệt về khả năng thấm." },
+  { id: "rate-chart", serial: 12, kind: "Nội Mô", from: "rate", to: "chart", offset: [0, -37, 13], title: "Từ tỉ lệ đến biểu đồ so sánh", common: "Cùng Mô · Mẫu số chung khi so sánh", note: "Vẽ biểu đồ từ những tỉ lệ cùng đơn vị.", why: "Biểu đồ dùng chung thang đo giúp đọc các tỉ lệ đã chuẩn hóa và nhận ra nhóm nào có mức dùng cao hơn." },
+  { id: "duty-pact", serial: 13, kind: "Nội Mô", from: "duty", to: "pact", offset: [0, -39, -18], title: "Từ trách nhiệm đến quy ước chung", common: "Cùng Mô · Cùng dùng nước", note: "Đưa trách nhiệm cá nhân vào quy ước của nhóm.", why: "Đường Sinh dùng nhận xét về ảnh hưởng của từng người tới mức dùng chung để cùng xây dựng một quy ước có thể thực hiện." },
+  { id: "trial-record", serial: 14, kind: "Nội Mô", from: "trial", to: "record", offset: [0, -38, -18], title: "Kiểm tra hiệu quả của cách tiết kiệm", common: "Cùng Mô · Thử một cách tiết kiệm nước", note: "Dùng phép đo trước và sau để kiểm tra.", why: "Áp dụng cùng một cách đo trước và sau khi thử để xem mức dùng nước thay đổi thế nào." },
+  { id: "flow-collection", serial: 15, kind: "Liên Thùy", from: "runOff", to: "collect", offset: [44, -72, -11], title: "Theo dòng chảy đến phép đo nước tràn", common: "Khác Thùy · Cùng Biện Nước và môi trường", note: "Chọn điểm đo dựa vào đường dòng chảy.", why: "Quan sát đường nước mưa chảy giúp chọn điểm thu nước để so sánh giữa các bề mặt." },
+  { id: "chart-record", serial: 16, kind: "Liên Hoa", from: "chart", to: "record", offset: [30, 65, 11], title: "Dùng biểu đồ để đọc kết quả thử", common: "Trí Hoa ↔ Năng Hoa", note: "Đưa số đo trước và sau vào cùng biểu đồ.", why: "Đường Sinh đưa hai lần đo vào biểu đồ cùng thang để đánh giá mức thay đổi sau khi thử." },
+  { id: "pact-trial", serial: 17, kind: "Liên Hoa", from: "pact", to: "trial", offset: [83, -10, -24], title: "Đưa một quy ước vào thực hành", common: "Tâm Hoa ↔ Năng Hoa", note: "Chọn một việc trong quy ước để thử.", why: "Nhóm lấy một điều trong quy ước làm hành động thử. Kết quả thực hành trở lại làm căn cứ xem xét điều đã thống nhất." }
+];
+const insights = [
+  {
+    link: "inner-amount", share: .47, position: [-151, -229, 0],
+    label: "Tổng lượng và bình quân",
+    title: "Tổng lượng tăng, mức bình quân có thể giảm",
+    evidence: "Trong ví dụ, 100 lít cho 10 người là 10 lít/người. Khi dùng 120 lít cho 15 người, mức bình quân là 8 lít/người.",
+    knowledge: "Khi số người thay đổi, tổng lượng nước và mức dùng bình quân có thể biến động theo hai chiều khác nhau."
+  },
+  {
+    link: "between-nang", share: .58, position: [306, 251, 0],
+    label: "Mức giảm sau khi thử",
+    title: "Mức dùng bình quân giảm 20% trong lần thử",
+    evidence: "Số đo minh họa trước và sau khi thay cách dùng là 10 và 8 lít/người trong hai khoảng thời gian bằng nhau.",
+    knowledge: "Lấy mức giảm 2 lít/người chia cho mức ban đầu 10 lít/người, ta xác định được mức giảm 20% trong lần thử."
+  },
+  {
+    link: "review-units", share: .76, position: [30, 336, -15],
+    label: "Gộp số đo khác đơn vị",
+    title: "Xác định tổng lượng từ hai cách ghi đơn vị",
+    evidence: "Một số đo ghi 1,2 m³. Số đo khác ghi 300 lít. Kiến thức ôn từ Thiếu Kỳ cho phép đổi 1,2 m³ thành 1.200 lít.",
+    knowledge: "Sau khi đưa các số đo về lít, hai phần nước có tổng lượng 1.500 lít."
+  }
+];
+const kinds = [
+  { label: "Nội Mô", meaning: "Các CELLS trong cùng một Mô." },
+  { label: "Liên Mô", meaning: "Hai Mô trong cùng một Thùy." },
+  { label: "Liên Thùy", meaning: "Hai Thùy trong cùng một Biện." },
+  { label: "Liên Biện", meaning: "Hai Biện trong cùng một Hoa." },
+  { label: "Liên Hoa", meaning: "Nội dung thuộc hai Hoa khác nhau trong cùng Kỳ." },
+  { label: "Liên Kỳ", meaning: "Đi từ một Kỳ sang Kỳ khác. Trong bản mẫu, Đường Sinh trở về Thiếu Kỳ để ôn những điều cơ bản dùng ở Thành Kỳ." }
+];
+
+const scene = document.querySelector("#map");
+const stage = document.querySelector("#stage");
+const ctx = scene.getContext("2d");
+const levelBar = document.querySelector("#levels");
+const detail = document.querySelector("#details");
+const rows = document.querySelector("#rows");
+const focusButton = document.querySelector("#focus-zone");
+const regionButtons = document.querySelector("#region-buttons");
+const insightButtons = document.querySelector("#insight-buttons");
+const tooltip = document.querySelector("#map-tooltip");
+const tooltipCode = document.querySelector("#tooltip-code");
+const tooltipNote = document.querySelector("#tooltip-note");
+const linksById = new Map(relations.map(relation => [relation.id, relation]));
+const insightsByLink = new Map(insights.map(insight => [insight.link, insight]));
+const cellsByGroup = new Map(Object.keys(groups).map(group => [
+  group, Object.keys(points).filter(id => points[id].group === group && !points[id].region)
+]));
+
+const defaultCamera = { yaw: -.09, pitch: .10, zoom: 1, center: [12, 41, 0] };
+const camera = { ...defaultCamera };
+let activeKind = null;
+let selectedRelation = null;
+let selectedInsight = null;
+let selectedPoint = null;
+let focused = false;
+let expandedGroup = null;
+let viewport = { width: 0, height: 0, ratio: 1 };
+let pendingFrame = 0;
+let pointHit = [];
+let captionBounds = [];
+let relationHit = [];
+let insightHit = [];
+let drag = null;
+
+function formatCode(serial) {
+  const prefix = "ABCDEFGHIJ"[Math.floor(serial / 1_000_000)];
+  const digits = String(serial % 1_000_000).padStart(6, "0");
+  return `${prefix}-${digits}`;
+}
+
+function ancestry(groupId) {
+  const path = [];
+  for (let group = groups[groupId]; group; group = groups[group.parent]) {
+    const named = group.kind === "Hoa" || group.kind === "Kỳ" ? group.name : `${group.kind} ${group.name}`;
+    path.unshift(named);
+  }
+  if (groupId !== "review") path.unshift("Thành Kỳ");
+  return path;
+}
+
+function showEndpoint(id) {
+  const { group } = points[id];
+  return groups[group].point && group !== expandedGroup ? groups[group].point : id;
+}
+
+function visibleEdges() {
+  return relations.filter(relation => {
+    if (showEndpoint(relation.from) === showEndpoint(relation.to)) return false;
+    if (selectedInsight) return relation.id === selectedInsight;
+    if (relation.id === selectedRelation) return true;
+    if (selectedPoint) return touchesPoint(relation, selectedPoint);
+    if (activeKind) return relation.kind === activeKind;
+    return relation.overview;
+  });
+}
+
+function touchesPoint(relation, id) {
+  if (points[id].region) return [relation.from, relation.to].some(end => points[end].group === points[id].group);
+  return relation.from === id || relation.to === id;
+}
+
+function project([x, y, z]) {
+  const [cx, cy, cz] = camera.center;
+  const dx = x - cx;
+  const dy = y - cy;
+  const dz = z - cz;
+  const xRot = dx * Math.cos(camera.yaw) - dz * Math.sin(camera.yaw);
+  const zRot = dx * Math.sin(camera.yaw) + dz * Math.cos(camera.yaw);
+  const yRot = dy * Math.cos(camera.pitch) - zRot * Math.sin(camera.pitch);
+  const depth = dy * Math.sin(camera.pitch) + zRot * Math.cos(camera.pitch);
+  const perspective = 1250 / (1250 - depth);
+  const unit = Math.min(viewport.width / 1215, viewport.height / 765) * camera.zoom;
+  return {
+    x: viewport.width * .5 + xRot * unit * perspective,
+    y: viewport.height * .50 + yRot * unit * perspective,
+    depth,
+    scale: unit * perspective
+  };
+}
+
+function screenCircle(center, radii, latitude = 0, axis = "z") {
+  const points = [];
+  for (let i = 0; i <= 64; i += 1) {
+    const theta = i * Math.PI / 32;
+    const u = Math.cos(theta) * Math.cos(latitude);
+    const v = Math.sin(theta) * Math.cos(latitude);
+    const l = Math.sin(latitude);
+    const components = axis === "x" ? [l, u, v] : [u, v, l];
+    points.push(project(center.map((pos, j) => pos + components[j] * radii[j])));
+  }
+  return points;
+}
+
+function outline(samples) {
+  const sorted = [...samples].sort((a, b) => a.x - b.x || a.y - b.y);
+  const turn = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const useSide = sequence => {
+    const hull = [];
+    for (const point of sequence) {
+      while (hull.length > 1 && turn(hull.at(-2), hull.at(-1), point) <= 0) hull.pop();
+      hull.push(point);
+    }
+    return hull.slice(0, -1);
+  };
+  return [...useSide(sorted), ...useSide(sorted.reverse())];
+}
+
+function trace(samples, close = false) {
+  ctx.beginPath();
+  ctx.moveTo(samples[0].x, samples[0].y);
+  for (const point of samples.slice(1)) ctx.lineTo(point.x, point.y);
+  if (close) ctx.closePath();
+}
+
+function regionColor(groupId, level = groups[groupId].kind) {
+  let group = groups[groupId];
+  if (level === "Kỳ") return group.color;
+  while (!group.hoa) group = groups[group.parent];
+  return hoaColors[group.hoa][level];
+}
+
+function drawGroup(groupId, group) {
+  const color = regionColor(groupId);
+  const target = group.point && selectedPoint && points[selectedPoint].group === group.point;
+  const slices = [-1.05, -.52, 0, .52, 1.05].map(angle => screenCircle(group.center, group.radii, angle));
+  const shell = outline(slices.flat());
+  trace(shell, true);
+  ctx.fillStyle = color;
+  ctx.globalAlpha = group.opacity;
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = target ? .98 : group.point ? .75 : .64;
+  ctx.lineWidth = target ? 1.8 : 1;
+  ctx.stroke();
+
+  if (group.surface) {
+    ctx.globalAlpha = group.point ? .22 : .12;
+    ctx.lineWidth = 1;
+    trace(screenCircle(group.center, group.radii, 0, "x"));
+    ctx.stroke();
+    trace(slices[2]);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function relationCurve(relation) {
+  const start = points[showEndpoint(relation.from)].pos;
+  const end = points[showEndpoint(relation.to)].pos;
+  const bend = relation.offset.map((n, i) => (start[i] + end[i]) / 2 + n);
+  return Array.from({ length: 33 }, (_, i) => {
+    const t = i / 32;
+    return project(start.map((n, j) => (1 - t) ** 2 * n + 2 * t * (1 - t) * bend[j] + t ** 2 * end[j]));
+  });
+}
+
+function isEmphasized(relation) {
+  if (selectedRelation || selectedInsight) return relation.id === (selectedRelation ?? selectedInsight);
+  if (selectedPoint) return !points[selectedPoint].region && touchesPoint(relation, selectedPoint);
+  return activeKind === relation.kind;
+}
+
+function drawRelation(relation) {
+  const emphasized = isEmphasized(relation);
+  const context = activeKind || selectedRelation || selectedPoint || selectedInsight;
+  const samples = relationCurve(relation);
+  trace(samples);
+  ctx.strokeStyle = "#b9ddfa";
+  ctx.lineWidth = emphasized ? 4.8 : 3;
+  ctx.globalAlpha = emphasized ? .90 : context ? .45 : .59;
+  ctx.stroke();
+  ctx.strokeStyle = relationColors.lhh;
+  ctx.lineWidth = emphasized ? 3.0 : 1.8;
+  ctx.globalAlpha = 1;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  relationHit.push({ id: relation.id, samples, emphasized, rect: null });
+}
+
+function overlaps(rect, other) {
+  return rect[0] < other[0] + other[2] && rect[0] + rect[2] > other[0]
+    && rect[1] < other[1] + other[3] && rect[1] + rect[3] > other[1];
+}
+
+function drawCodes() {
+  const forbidden = pointHit.flatMap(point => {
+    const dot = [point.x - 10, point.y - 10, 20, 20];
+    return point.rect ? [dot, point.rect] : [dot];
+  });
+  forbidden.push(...captionBounds);
+  const priority = [...relationHit].sort((a, b) => Number(b.emphasized) - Number(a.emphasized));
+  const size = viewport.width < 520 ? 8 : 10;
+  ctx.font = `700 ${size}px "DejaVu Sans Mono", "Courier New", monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const link of priority) {
+    const code = formatCode(linksById.get(link.id).serial);
+    const width = Math.ceil(ctx.measureText(code).width) + 9;
+    const height = size + 5;
+    if (Math.hypot(link.samples[0].x - link.samples.at(-1).x, link.samples[0].y - link.samples.at(-1).y) < 11) continue;
+    const anchors = [16, 19, 13, 22, 10, 25, 7, 28, 4].map(index => link.samples[index]);
+    const offsets = [[0, 0], [0, -12], [0, 12], [0, -23], [0, 23], [-18, -21], [18, 21], [-26, 20], [26, -20], [0, -34], [0, 34], [48, 0], [-45, 0], [40, -23], [-40, 23]];
+    const candidates = offsets.flatMap(([dx, dy]) => anchors.map(anchor => ({
+      anchor,
+      displaced: dx !== 0 || dy !== 0,
+      rect: [anchor.x + dx - width / 2, anchor.y + dy - height / 2, width, height]
+    })));
+    const label = candidates.find(({ rect, anchor }) => {
+      const [x, y] = rect;
+      return anchor.x > 0 && anchor.x < viewport.width && anchor.y > 0 && anchor.y < viewport.height
+        && x >= 4 && y >= 4 && x + width <= viewport.width - 4 && y + height <= viewport.height - 5
+        && !forbidden.some(area => overlaps(rect, area));
+    });
+    if (!label) continue;
+    const { rect, anchor, displaced } = label;
+    const [x, y] = rect;
+    if (displaced) {
+      trace([anchor, { x: x + width / 2, y: y + height / 2 }]);
+      ctx.strokeStyle = "#679dbe";
+      ctx.lineWidth = .85;
+      ctx.stroke();
+    }
+    ctx.fillStyle = link.emphasized ? "#b5e5ff" : "#112e41";
+    ctx.strokeStyle = link.emphasized ? "#d9efff" : "#5286aa";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = link.emphasized ? "#0b2636" : "#e2f2ff";
+    ctx.fillText(code, x + width / 2, y + height / 2 + .5);
+    forbidden.push(rect);
+    link.rect = rect;
+  }
+}
+
+function wrapLabel(text, x, y, color, size, align = "left", weight = 600) {
+  ctx.font = `${weight} ${size}px "Noto Sans", "Segoe UI", Arial, sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#10232fed";
+  ctx.lineWidth = 3;
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+  return ctx.measureText(text).width;
+}
+
+function drawRegionCaption(group) {
+  const anchor = project(group.caption);
+  const compact = viewport.width < 590 && !focused;
+  const isMo = group === groups.mo;
+  const isHoa = group === groups.tri;
+  if (compact && !isHoa && !isMo) return;
+  const label = isHoa ? "TRÍ HOA" : compact && isMo ? "MÔ KHẢO SÁT" : `${group.kind.toUpperCase()} · ${group.name}`;
+  const size = compact ? 10 : isHoa ? 12 : 11;
+  const color = isMo ? "#fff0f2" : hoaColors.tri.CELLS;
+  const width = wrapLabel(label, anchor.x, anchor.y, color, size, "left", isHoa || isMo ? 700 : 500);
+  captionBounds.push([anchor.x - 3, anchor.y - size / 2 - 3, width + 6, size + 6]);
+}
+
+function drawPoint(point, id, position) {
+  const hasSelection = activeKind || selectedRelation || selectedPoint || selectedInsight;
+  const hot = id === selectedPoint || relations.some(relation => isEmphasized(relation) && [relation.from, relation.to].some(end => showEndpoint(end) === id));
+  const radius = hot ? 6.5 : point.region ? 5.5 : 4.6;
+  const color = point.region ? regionColor(point.group) : regionColor(point.group, "CELLS");
+  const size = viewport.width < 590 ? 10 : 12;
+  ctx.globalAlpha = hasSelection && !hot ? .65 : 1;
+  ctx.beginPath();
+  ctx.arc(position.x, position.y, radius + 4, 0, Math.PI * 2);
+  ctx.strokeStyle = hot ? "#f8fcff" : color + "56";
+  ctx.lineWidth = hot ? 1.5 : 1;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(position.x, position.y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  const hit = { id, x: position.x, y: position.y, rect: null };
+  const compact = viewport.width < 660 && !focused;
+  if (point.region || !compact || hot || point.group === expandedGroup) {
+    const sideways = point.align === "left" || point.align === "right";
+    const x = position.x + (point.align === "left" ? -12 : point.align === "right" ? 12 : 0);
+    const step = size + 2;
+    const above = point.align === "above";
+    const y = sideways ? position.y - step * (point.lines.length - 1) / 2 : above
+      ? position.y - 15 - step * (point.lines.length - 1)
+      : position.y + 16;
+    const align = point.align === "left" ? "right" : point.align === "right" ? "left" : "center";
+    const lines = compact && point.region && !hot ? point.lines.slice(0, 1) : point.lines;
+    let maxWidth = 0;
+    lines.forEach((line, index) => {
+      const category = point.region && index === 0;
+      const width = wrapLabel(line, x, y + index * step, category ? color : "#e7f2f9", category ? size - 1 : size, align, category ? 700 : 600);
+      maxWidth = Math.max(maxWidth, width);
+    });
+    const left = align === "center" ? x - maxWidth / 2 : align === "right" ? x - maxWidth : x;
+    hit.rect = [left - 3, y - size / 2 - 2, maxWidth + 6, size + 4 + step * (lines.length - 1)];
+  }
+  pointHit.push(hit);
+  ctx.globalAlpha = 1;
+}
+
+function drawInsights() {
+  insightHit = [];
+  const reserved = pointHit.flatMap(point => {
+    const dot = [point.x - 11, point.y - 11, 22, 22];
+    return point.rect ? [dot, point.rect] : [dot];
+  });
+  reserved.push(...captionBounds, ...relationHit.map(link => link.rect).filter(Boolean));
+  const compact = viewport.width < 520;
+  const size = compact ? 9 : 11;
+  ctx.font = `700 ${size}px "Noto Sans", "Segoe UI", Arial, sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+
+  for (const insight of insights) {
+    const link = relationHit.find(item => item.id === insight.link);
+    if (!link) continue;
+    const sampleIndex = Math.round((link.samples.length - 1) * insight.share);
+    const samplesNearSource = link.samples.slice(3, -3).sort((a, b) =>
+      Math.hypot(a.x - link.samples[sampleIndex].x, a.y - link.samples[sampleIndex].y)
+      - Math.hypot(b.x - link.samples[sampleIndex].x, b.y - link.samples[sampleIndex].y));
+    const source = samplesNearSource.find(point =>
+      point && point.x > 4 && point.x < viewport.width - 4 && point.y > 4 && point.y < viewport.height - 4
+      && !reserved.some(rect => overlaps([point.x - 3, point.y - 3, 6, 6], rect)));
+    if (!source) continue;
+
+    const target = project(insight.position);
+    const label = insight.label;
+    const width = Math.ceil(ctx.measureText(label).width) + 13;
+    const height = size + 9;
+    const labelPosition = [[0, 0], [0, 20], [0, -20], [26, 0], [-26, 0], [32, 24], [-32, -24]].map(([dx, dy]) => {
+      const x = Math.max(width / 2 + 6, Math.min(viewport.width - width / 2 - 6, target.x + dx));
+      const y = Math.max(height / 2 + 6, Math.min(viewport.height - height / 2 - 6, target.y + dy));
+      return { x, y, rect: [x - width / 2, y - height / 2, width, height] };
+    }).find(position => Math.hypot(source.x - position.x, source.y - position.y) > width / 2 + 9
+      && !reserved.some(rect => overlaps(position.rect, rect)));
+    if (!labelPosition) continue;
+
+    const { x, y, rect } = labelPosition;
+    const dx = x - source.x;
+    const dy = y - source.y;
+    const entry = Math.min((width / 2 + 1) / Math.abs(dx), (height / 2 + 1) / Math.abs(dy));
+    const end = { x: x - dx * entry, y: y - dy * entry };
+    const bend = { x: source.x + (end.x - source.x) * .57, y: source.y + (end.y - source.y) * .28 };
+    const samples = Array.from({ length: 23 }, (_, i) => {
+      const t = i / 22;
+      const u = 1 - t;
+      return { x: u * u * source.x + 2 * u * t * bend.x + t * t * end.x, y: u * u * source.y + 2 * u * t * bend.y + t * t * end.y };
+    });
+    const featured = selectedInsight === insight.link;
+    trace(samples);
+    ctx.strokeStyle = "#ffc1c5";
+    ctx.lineWidth = featured ? 5.3 : 3.7;
+    ctx.stroke();
+    ctx.strokeStyle = relationColors.st;
+    ctx.lineWidth = featured ? 3.3 : 2.05;
+    ctx.stroke();
+    const angle = Math.atan2(end.y - bend.y, end.x - bend.x);
+    const length = compact ? 7 : 9;
+    const head = [end, ...[-.51, .51].map(side => ({
+      x: end.x - length * Math.cos(angle + side), y: end.y - length * Math.sin(angle + side)
+    }))];
+    trace(head, true);
+    ctx.fillStyle = relationColors.st;
+    ctx.fill();
+    ctx.strokeStyle = "#ffc1c5";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(source.x, source.y, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.roundRect(...rect, 5);
+    ctx.fillStyle = featured ? "#ffd8da" : "#351e2b";
+    ctx.fill();
+    ctx.strokeStyle = featured ? "#ffc1c5" : relationColors.st;
+    ctx.lineWidth = featured ? 1.7 : 1.15;
+    ctx.stroke();
+    ctx.fillStyle = featured ? "#581414" : "#ffe0e3";
+    ctx.fillText(label, x, y + .5);
+    reserved.push(rect);
+    insightHit.push({ id: insight.link, rect, samples, source });
+  }
+}
+
+function paint() {
+  pendingFrame = 0;
+  if (!viewport.width || !viewport.height) return;
+  ctx.setTransform(viewport.ratio, 0, 0, viewport.ratio, 0, 0);
+  ctx.clearRect(0, 0, viewport.width, viewport.height);
+  pointHit = [];
+  captionBounds = [];
+  relationHit = [];
+
+  for (const [id, group] of Object.entries(groups)) drawGroup(id, group);
+  const visible = visibleEdges();
+  const contextLinks = visible.filter(relation => !isEmphasized(relation));
+  const emphasizedLinks = visible.filter(isEmphasized);
+  for (const relation of [...contextLinks, ...emphasizedLinks]) drawRelation(relation);
+
+  for (const group of [groups.tri, groups.bien, groups.thuy, groups.mo]) drawRegionCaption(group);
+  const pointEntries = Object.entries(points).filter(([id, point]) => {
+    if (point.region) return point.group !== expandedGroup;
+    return showEndpoint(id) === id;
+  }).map(([id, point]) => [id, point, project(point.pos)]);
+  pointEntries.sort((a, b) => a[2].depth - b[2].depth);
+  for (const [id, point, position] of pointEntries) drawPoint(point, id, position);
+  drawCodes();
+  drawInsights();
+}
+
+function schedulePaint() {
+  if (!pendingFrame) pendingFrame = requestAnimationFrame(paint);
+}
+
+function resize() {
+  const { width, height } = stage.getBoundingClientRect();
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  viewport = { width, height, ratio };
+  scene.width = Math.round(width * ratio);
+  scene.height = Math.round(height * ratio);
+  schedulePaint();
+}
+
+function appendText(parent, tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function showPath(paths) {
+  const list = document.createElement("ul");
+  list.className = "ancestry";
+  paths.forEach(path => appendText(list, "li", "", path));
+  detail.append(list);
+}
+
+function focusDetailHeading() {
+  const heading = detail.querySelector("h2");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
+function cellButtons(ids, target = detail) {
+  const container = document.createElement("div");
+  container.className = "cell-links";
+  for (const id of ids) {
+    const button = appendText(container, "button", "", points[id].name);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      choosePoint(id);
+      focusDetailHeading();
+    });
+  }
+  target.append(container);
+}
+
+function listRows(items, showKinds) {
+  rows.replaceChildren();
+  for (const item of items) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "row";
+    button.dataset.relation = item.id;
+    button.title = item.note;
+    button.setAttribute("aria-pressed", String(item.id === selectedRelation));
+    const copy = document.createElement("span");
+    appendText(copy, "span", "link-code", formatCode(item.serial));
+    appendText(copy, "strong", "", showKinds ? item.kind : item.title);
+    appendText(copy, "small", "", showKinds ? item.title : `${points[item.from].name} ↔ ${points[item.to].name}`);
+    button.append(copy);
+    const icon = appendText(button, "span", "row-icon", "↗");
+    icon.setAttribute("aria-hidden", "true");
+    button.addEventListener("click", () => {
+      chooseRelation(item.id);
+      const nextButton = rows.querySelector(`[data-relation="${item.id}"]`);
+      if (nextButton) nextButton.focus({ preventScroll: true });
+      else focusDetailHeading();
+    });
+    rows.append(button);
+  }
+}
+
+function detailAction(label, action) {
+  const group = document.createElement("div");
+  group.className = "cell-links";
+  const button = appendText(group, "button", "", label);
+  button.type = "button";
+  button.addEventListener("click", () => {
+    action();
+    focusDetailHeading();
+  });
+  detail.append(group);
+}
+
+function updateUI() {
+  hideTooltip();
+  levelBar.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String((button.dataset.kind || null) === activeKind)));
+  regionButtons.querySelectorAll("button").forEach(button => button.setAttribute("aria-current", String(button.dataset.group === (expandedGroup ?? "mo"))));
+  focusButton.textContent = focused ? "Trở về toàn cảnh" : expandedGroup ? "Phóng đến vùng đang xem" : "Phóng đến Mô khảo sát";
+  detail.replaceChildren();
+  const insight = insightsByLink.get(selectedInsight);
+  const relation = linksById.get(selectedRelation ?? selectedInsight);
+  if (insight) {
+    const code = formatCode(relation.serial);
+    appendText(detail, "p", "eyebrow insight-eyebrow", `Sinh Tri · Từ LHH ${code}`);
+    appendText(detail, "h2", "", insight.title);
+    appendText(detail, "p", "summary", insight.evidence);
+    appendText(detail, "p", "rationale", insight.knowledge);
+    detailAction(`Xem LHH ${code}`, () => chooseRelation(relation.id));
+    cellButtons([relation.from, relation.to]);
+    listRows([relation], true);
+  } else if (relation) {
+    appendText(detail, "p", "eyebrow", `${relation.kind} · ${formatCode(relation.serial)}`);
+    appendText(detail, "h2", "", relation.title);
+    appendText(detail, "p", "summary", relation.common);
+    appendText(detail, "p", "link-note", relation.note);
+    appendText(detail, "p", "rationale", relation.why);
+    if (insightsByLink.has(relation.id)) detailAction("Xem Sinh Tri từ mối LHH này", () => chooseInsight(relation.id));
+    cellButtons([relation.from, relation.to]);
+    listRows(relations.filter(item => item.kind === relation.kind), false);
+  } else if (selectedPoint) {
+    const point = points[selectedPoint];
+    appendText(detail, "p", "eyebrow", point.region ? `${groups[point.group].kind} trên bản đồ` : "CELLS");
+    appendText(detail, "h2", "", point.name);
+    appendText(detail, "p", "summary", point.description ?? "Chọn một CELLS trên bản đồ hoặc bên dưới để xem các mối Liên Hiện Hữu của CELLS ấy.");
+    showPath([...ancestry(point.group), ...(point.path ?? [])]);
+    if (point.region) cellButtons(cellsByGroup.get(point.group));
+    listRows(relations.filter(item => touchesPoint(item, selectedPoint)), true);
+  } else if (activeKind) {
+    const kind = kinds.find(item => item.label === activeKind);
+    appendText(detail, "p", "eyebrow", "Phạm vi quan hệ");
+    appendText(detail, "h2", "", kind.label);
+    appendText(detail, "p", "summary", kind.meaning);
+    listRows(relations.filter(item => item.kind === activeKind), false);
+  } else {
+    appendText(detail, "p", "eyebrow", "Mô khảo sát · Thành Kỳ");
+    appendText(detail, "h2", "", groups.mo.name);
+    appendText(detail, "p", "summary", "Bấm một vùng để mở các CELLS, một đường xanh để đọc LHH, hoặc một mũi tên đỏ để xem tri thức mới.");
+    showPath(ancestry("mo").slice(1, -1));
+    listRows(kinds.map(kind => relations.find(item => item.kind === kind.label)), true);
+  }
+  schedulePaint();
+}
+
+function chooseKind(kind) {
+  selectedInsight = null;
+  activeKind = kind;
+  selectedRelation = null;
+  selectedPoint = null;
+  expandedGroup = null;
+  if (focused) setFocus(false);
+  updateUI();
+}
+
+function chooseRelation(id) {
+  selectedInsight = null;
+  const relation = linksById.get(id);
+  selectedRelation = id;
+  selectedPoint = null;
+  activeKind = relation.kind;
+  const from = points[relation.from].group;
+  const to = points[relation.to].group;
+  if (from === to && from !== "mo") expandedGroup = from;
+  if (focused && (from !== to || from !== (expandedGroup ?? "mo"))) setFocus(false);
+  updateUI();
+}
+
+function chooseInsight(id) {
+  selectedInsight = id;
+  selectedRelation = null;
+  selectedPoint = null;
+  activeKind = linksById.get(id).kind;
+  if (focused) setFocus(false);
+  updateUI();
+}
+
+function choosePoint(id) {
+  selectedInsight = null;
+  const nextGroup = points[id].group === "mo" ? null : points[id].group;
+  if (focused && nextGroup !== expandedGroup) setFocus(false);
+  expandedGroup = nextGroup;
+  selectedPoint = id;
+  selectedRelation = null;
+  activeKind = null;
+  updateUI();
+}
+
+function setFocus(open) {
+  hideTooltip();
+  focused = open;
+  Object.assign(camera, defaultCamera);
+  if (focused) {
+    camera.center = groups[expandedGroup ?? "mo"].center;
+    camera.zoom = expandedGroup || viewport.width < 590 ? 2.8 : 2.1;
+  }
+  focusButton.textContent = focused ? "Trở về toàn cảnh" : expandedGroup ? "Phóng đến vùng đang xem" : "Phóng đến Mô khảo sát";
+  focusButton.setAttribute("aria-pressed", String(focused));
+  schedulePaint();
+}
+
+function zoom(factor) {
+  hideTooltip();
+  camera.zoom = Math.max(.65, Math.min(3.4, camera.zoom * factor));
+  schedulePaint();
+}
+
+function rotate(dx, dy) {
+  hideTooltip();
+  camera.yaw = Math.max(-1.1, Math.min(1.1, camera.yaw + dx));
+  camera.pitch = Math.max(-.9, Math.min(.9, camera.pitch + dy));
+  schedulePaint();
+}
+
+function pointAt(x, y) {
+  for (const point of [...pointHit].reverse()) {
+    if (Math.hypot(x - point.x, y - point.y) <= 13) return point.id;
+  }
+  for (const point of [...pointHit].reverse()) {
+    if (!point.rect) continue;
+    const [left, top, width, height] = point.rect;
+    if (x >= left && x <= left + width && y >= top && y <= top + height) return point.id;
+  }
+  return null;
+}
+
+function distanceToSegment(x, y, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+}
+
+function relationAt(x, y) {
+  const code = relationHit.find(relation => relation.rect && overlaps([x, y, 1, 1], relation.rect));
+  if (code) return code.id;
+  let best = { id: null, distance: 8 };
+  for (const relation of relationHit) {
+    for (let i = 1; i < relation.samples.length; i += 1) {
+      const distance = distanceToSegment(x, y, relation.samples[i - 1], relation.samples[i]);
+      if (distance < best.distance) best = { id: relation.id, distance };
+    }
+  }
+  return best.id;
+}
+
+function insightAt(x, y) {
+  const hit = [x, y, 1, 1];
+  if (relationHit.some(link => link.rect && overlaps(hit, link.rect))) return null;
+  for (const insight of insightHit) {
+    if (overlaps(hit, insight.rect)) return insight.id;
+    for (let i = 4; i < insight.samples.length; i += 1) {
+      if (distanceToSegment(x, y, insight.samples[i - 1], insight.samples[i]) < 4) return insight.id;
+    }
+  }
+  return null;
+}
+
+function hideTooltip() {
+  tooltip.hidden = true;
+}
+
+function showTooltip(id, x, y, showInsight = false) {
+  const relation = linksById.get(id);
+  if (!relation) {
+    hideTooltip();
+    return;
+  }
+  const insight = showInsight ? insightsByLink.get(id) : null;
+  tooltipCode.textContent = insight ? `Sinh Tri · Từ LHH ${formatCode(relation.serial)}` : `${formatCode(relation.serial)} · ${relation.kind}`;
+  tooltipNote.textContent = insight ? insight.title : relation.note;
+  tooltip.hidden = false;
+  tooltip.style.left = `${Math.max(8, Math.min(x + 13, viewport.width - tooltip.offsetWidth - 8))}px`;
+  tooltip.style.top = `${Math.max(8, Math.min(y + 14, viewport.height - tooltip.offsetHeight - 8))}px`;
+}
+
+function localPosition(event) {
+  const bounds = scene.getBoundingClientRect();
+  return [event.clientX - bounds.left, event.clientY - bounds.top];
+}
+
+scene.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || drag) return;
+  hideTooltip();
+  drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, moved: false };
+  scene.setPointerCapture(event.pointerId);
+});
+scene.addEventListener("pointermove", event => {
+  if (!drag) {
+    const [x, y] = localPosition(event);
+    const point = pointAt(x, y);
+    const insight = point ? null : insightAt(x, y);
+    const relation = point || insight ? null : relationAt(x, y);
+    scene.style.cursor = point || relation || insight ? "pointer" : "grab";
+    if (event.pointerType !== "touch") showTooltip(insight ?? relation, x, y, Boolean(insight));
+    return;
+  }
+  if (drag.id !== event.pointerId) return;
+  const travel = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+  if (!drag.moved && travel < 4) return;
+  drag.moved = true;
+  scene.style.cursor = "grabbing";
+  rotate((event.clientX - drag.x) * .007, (event.clientY - drag.y) * .007);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+});
+scene.addEventListener("pointerup", event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const moved = drag.moved;
+  drag = null;
+  scene.style.cursor = "grab";
+  if (moved) return;
+  const [x, y] = localPosition(event);
+  const point = pointAt(x, y);
+  const insight = point ? null : insightAt(x, y);
+  const relation = point || insight ? null : relationAt(x, y);
+  if (point) choosePoint(point);
+  if (insight) chooseInsight(insight);
+  if (relation) chooseRelation(relation);
+});
+scene.addEventListener("lostpointercapture", () => { drag = null; });
+scene.addEventListener("pointerleave", hideTooltip);
+scene.addEventListener("wheel", event => {
+  event.preventDefault();
+  zoom(event.deltaY < 0 ? 1.10 : 1 / 1.10);
+}, { passive: false });
+scene.addEventListener("keydown", event => {
+  const controls = {
+    ArrowLeft: () => rotate(-.13, 0), ArrowRight: () => rotate(.13, 0),
+    ArrowUp: () => rotate(0, -.13), ArrowDown: () => rotate(0, .13),
+    "+": () => zoom(1.16), "=": () => zoom(1.16), "-": () => zoom(1 / 1.16),
+    "0": () => setFocus(false)
+  };
+  if (!controls[event.key]) return;
+  event.preventDefault();
+  controls[event.key]();
+});
+
+for (const kind of [null, ...kinds.map(kind => kind.label)]) {
+  const button = appendText(levelBar, "button", "", kind ?? "Toàn cảnh");
+  button.type = "button";
+  button.dataset.kind = kind ?? "";
+  button.addEventListener("click", () => chooseKind(kind));
+}
+for (const [id, group] of Object.entries(groups)) {
+  if (!group.point && id !== "mo") continue;
+  const name = id === "mo" ? "Mô khảo sát" : ancestry(id).at(-1);
+  const button = appendText(regionButtons, "button", "", name);
+  button.type = "button";
+  button.dataset.group = id;
+  button.addEventListener("click", () => {
+    if (group.point) choosePoint(group.point);
+    else chooseKind(null);
+    focusDetailHeading();
+  });
+}
+for (const insight of insights) {
+  const button = appendText(insightButtons, "button", "", insight.title);
+  button.type = "button";
+  button.addEventListener("click", () => {
+    chooseInsight(insight.link);
+    focusDetailHeading();
+  });
+}
+document.querySelector("#zoom-in").addEventListener("click", () => zoom(1.16));
+document.querySelector("#zoom-out").addEventListener("click", () => zoom(1 / 1.16));
+document.querySelector("#reset").addEventListener("click", () => setFocus(false));
+focusButton.addEventListener("click", () => setFocus(!focused));
+
+new ResizeObserver(resize).observe(stage);
+updateUI();
+resize();
+</script>
+</body>
+</html>
